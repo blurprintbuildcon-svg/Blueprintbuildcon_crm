@@ -18,8 +18,9 @@ const LEAD_MENU_ITEMS = [
     label: "RCS Leads",
     href: "/lead-management/rcs",
     children: [
-      { label: "WhatsApp Lead", href: "/lead-management/rcs/whatsapp" },
-      { label: "Website Lead", href: "/lead-management/rcs/website" },
+      { label: "Call", href: "/lead-management/rcs/call" },
+      { label: "Email", href: "/lead-management/rcs/email" },
+      { label: "WhatsApp", href: "/lead-management/rcs/whatsapp" },
     ],
   },
   { label: "Website Leads", href: "/lead-management/website" },

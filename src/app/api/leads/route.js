@@ -108,9 +108,15 @@ export async function POST(req) {
     const body = await req.json();
 
     const customerName = String(body.customerName || "").trim();
-    const mobile = normalizePhone(body.mobile);
-    const source = String(body.source || "").trim();
-    const service = String(body.service || "").trim();
+    const rawMobile = body.mobile || body.mobileNumber || "";
+    const mobile = normalizePhone(rawMobile);
+    const source = String(
+      body.source || body.leadSource || ""
+    )
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, "_");
+    const service = String(body.service || body.projectType || "Residential Construction").trim();
     const email = String(body.email || "").trim().toLowerCase();
 
     if (!customerName) {
@@ -175,9 +181,10 @@ export async function POST(req) {
 
     const leadId = await generateLeadId();
     const newLead = await LeadModel.create({
-      leadId,
+      leadId: body.leadId?.trim() || leadId,
       customerName,
       mobile,
+      mobileNumber: mobile,
       alternateMobile: normalizePhone(body.alternateMobile),
       email,
       companyName: body.companyName || "",
@@ -185,15 +192,34 @@ export async function POST(req) {
       city: body.city || "",
       address: body.address || "",
       source,
+      leadSource: body.leadSource || source,
       subSource: String(body.subSource || "").trim().toLowerCase(),
       firstSource: duplicate ? duplicate.firstSource : source,
       latestSource: source,
       sourceCategory: body.sourceCategory || "",
       service,
-      serviceDescription: body.serviceDescription || "",
+      serviceDescription: body.serviceDescription || body.constructionRequirement || "",
       priority: body.priority || "medium",
       status,
-      description: body.description || "",
+      leadStatus: body.leadStatus || "",
+      callStatus: body.callStatus || "",
+      callFollowUps: body.callFollowUps || "",
+      projectType: body.projectType || service,
+      constructionRequirement: body.constructionRequirement || "",
+      numberOfFloors: body.numberOfFloors || "",
+      mapDrawingAvailable: body.mapDrawingAvailable || "",
+      expectedStartDate: body.expectedStartDate || "",
+      decisionMaker: body.decisionMaker || "",
+      previousContractorDiscussion: body.previousContractorDiscussion || "",
+      customerRequirementNotes: body.customerRequirementNotes || body.description || "",
+      siteVisitStatus: body.siteVisitStatus || "",
+      siteVisitDate: body.siteVisitDate || "",
+      quotationStatus: body.quotationStatus || "",
+      quotationAmount: body.quotationAmount ? String(body.quotationAmount) : "",
+      lastFollowUpDate: body.lastFollowUpDate || "",
+      followUpRemarks: body.followUpRemarks || "",
+      finalOutcome: body.finalOutcome || "",
+      description: body.description || body.customerRequirementNotes || "",
       campaignName: body.campaignName || "",
       campaignId: body.campaignId || "",
       adId: body.adId || "",

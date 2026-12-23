@@ -64,6 +64,28 @@ const LeadSchema = new mongoose.Schema(
     assignedDepartment: { type: String, default: "" },
     assignmentDate: { type: Date, default: null },
 
+    // 25 Standard CRM Fields
+    leadSource: { type: String, default: "" },
+    callStatus: { type: String, default: "" },
+    mobileNumber: { type: String, default: "" },
+    callFollowUps: { type: String, default: "" },
+    projectType: { type: String, default: "" },
+    constructionRequirement: { type: String, default: "" },
+    numberOfFloors: { type: String, default: "" },
+    mapDrawingAvailable: { type: String, default: "" },
+    expectedStartDate: { type: String, default: "" },
+    decisionMaker: { type: String, default: "" },
+    previousContractorDiscussion: { type: String, default: "" },
+    customerRequirementNotes: { type: String, default: "" },
+    leadStatus: { type: String, default: "" },
+    siteVisitStatus: { type: String, default: "" },
+    siteVisitDate: { type: String, default: "" },
+    quotationStatus: { type: String, default: "" },
+    quotationAmount: { type: String, default: "" },
+    lastFollowUpDate: { type: String, default: "" },
+    followUpRemarks: { type: String, default: "" },
+    finalOutcome: { type: String, default: "" },
+
     // Follow-up summary
     nextFollowUpDate: { type: String, default: "" },
     nextFollowUpTime: { type: String, default: "" },
@@ -81,6 +103,14 @@ const LeadSchema = new mongoose.Schema(
 
 LeadSchema.index({ createdAt: -1, source: 1 });
 LeadSchema.index({ assignedTo: 1, status: 1 });
+
+if (
+  mongoose.models.LMLead &&
+  (!mongoose.models.LMLead.schema.path("subSource") ||
+    !mongoose.models.LMLead.schema.path("quotationAmount"))
+) {
+  delete mongoose.models.LMLead;
+}
 
 export const LeadModel =
   mongoose.models.LMLead || mongoose.model("LMLead", LeadSchema);

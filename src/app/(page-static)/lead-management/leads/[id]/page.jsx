@@ -138,15 +138,36 @@ export default function LeadDetailsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Left Column */}
         <div className="space-y-4">
-          <div className="bg-[#111827] border border-gray-800 rounded-xl p-4 space-y-2 text-sm">
-            <h2 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Customer Profile</h2>
-            <p><span className="text-gray-400">Mobile:</span> {lead.mobile}</p>
-            {lead.alternateMobile && <p><span className="text-gray-400">Alt Mobile:</span> {lead.alternateMobile}</p>}
-            <p><span className="text-gray-400">Email:</span> {lead.email || "-"}</p>
-            <p><span className="text-gray-400">Company:</span> {lead.companyName || "-"}</p>
-            <p><span className="text-gray-400">Location:</span> {[lead.city, lead.state].filter(Boolean).join(", ") || "-"}</p>
-            <p><span className="text-gray-400">Service:</span> {lead.service}</p>
-            <p className="text-gray-300 text-xs pt-1">{lead.description}</p>
+          <div className="bg-[#111827] border border-gray-800 rounded-xl p-4 space-y-1.5 text-sm">
+            <h2 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-2">
+              All Lead Details (25 Fields)
+            </h2>
+            <p><span className="text-gray-400">Lead ID:</span> {lead.leadId}</p>
+            <p><span className="text-gray-400">Lead Source:</span> {formatSourceLabel(lead.leadSource || lead.source)}</p>
+            {lead.subSource && <p><span className="text-gray-400">RCS Sub-Source:</span> {lead.subSource}</p>}
+            <p><span className="text-gray-400">Call Status:</span> {lead.callStatus || "-"}</p>
+            <p><span className="text-gray-400">Customer Name:</span> {lead.customerName}</p>
+            <p><span className="text-gray-400">Mobile Number:</span> {lead.mobileNumber || lead.mobile}</p>
+            <p><span className="text-gray-400">Call Follow Ups:</span> {lead.callFollowUps || "-"}</p>
+            <p><span className="text-gray-400">Project Type:</span> {lead.projectType || lead.service || "-"}</p>
+            <p><span className="text-gray-400">Construction Requirement:</span> {lead.constructionRequirement || "-"}</p>
+            <p><span className="text-gray-400">City:</span> {lead.city || "-"}</p>
+            <p><span className="text-gray-400">Number of Floors:</span> {lead.numberOfFloors || "-"}</p>
+            <p><span className="text-gray-400">Map / Drawing Available:</span> {lead.mapDrawingAvailable || "-"}</p>
+            <p><span className="text-gray-400">Expected Start Date:</span> {lead.expectedStartDate || "-"}</p>
+            <p><span className="text-gray-400">Decision Maker:</span> {lead.decisionMaker || "-"}</p>
+            <p><span className="text-gray-400">Previous Contractor Discussion:</span> {lead.previousContractorDiscussion || "-"}</p>
+            <p><span className="text-gray-400">Customer Requirement / Notes:</span> {lead.customerRequirementNotes || lead.description || "-"}</p>
+            <p><span className="text-gray-400">Lead Status:</span> {lead.leadStatus || lead.status || "-"}</p>
+            <p><span className="text-gray-400">Site Visit Status:</span> {lead.siteVisitStatus || "-"}</p>
+            <p><span className="text-gray-400">Site Visit Date:</span> {lead.siteVisitDate || "-"}</p>
+            <p><span className="text-gray-400">Quotation Status:</span> {lead.quotationStatus || "-"}</p>
+            <p><span className="text-gray-400">Quotation Amount (₹):</span> {lead.quotationAmount ? `₹${lead.quotationAmount}` : "-"}</p>
+            <p><span className="text-gray-400">Last Follow-up Date:</span> {lead.lastFollowUpDate || "-"}</p>
+            <p><span className="text-gray-400">Next Follow-up Date:</span> {lead.nextFollowUpDate || "-"}</p>
+            <p><span className="text-gray-400">Follow-up Remarks:</span> {lead.followUpRemarks || "-"}</p>
+            <p><span className="text-gray-400">Assigned To:</span> {lead.assignedEmployeeName || lead.assignedTo || "Unassigned"}</p>
+            <p><span className="text-gray-400">Final Outcome:</span> {lead.finalOutcome || "-"}</p>
           </div>
 
           <div className="bg-[#111827] border border-gray-800 rounded-xl p-4 space-y-2 text-sm">
