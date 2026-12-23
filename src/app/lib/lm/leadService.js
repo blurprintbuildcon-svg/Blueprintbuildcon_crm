@@ -3,7 +3,6 @@ import { LeadActivityModel } from "@/app/api/models/lm/lead-activity-schema";
 import { LeadAssignmentModel } from "@/app/api/models/lm/lead-assignment-schema";
 import { EmployeeModel } from "@/app/api/models/lm/employee-schema";
 import { WebhookEventModel } from "@/app/api/models/lm/webhook-event-schema";
-import { IntegrationModel } from "@/app/api/models/lm/integration-schema";
 
 export function normalizePhone(raw) {
   if (!raw) return "";
@@ -234,11 +233,6 @@ export async function captureLeadFromWebhook({
       skippedReason: "Matched existing lead; preserved firstSource.",
     });
 
-    await IntegrationModel.findOneAndUpdate(
-      { key: integrationKey },
-      { lastSuccessfulSync: new Date(), lastError: "" }
-    );
-
     return {
       success: true,
       duplicateLead: true,
@@ -258,6 +252,7 @@ export async function captureLeadFromWebhook({
     state: leadData.state || "",
     city: leadData.city || "",
     source,
+    subSource: leadData.subSource || "",
     firstSource: source,
     latestSource: source,
     sourceCategory: leadData.sourceCategory || "",
@@ -297,15 +292,6 @@ export async function captureLeadFromWebhook({
     processed: true,
     createdLeadId: leadId,
   });
-
-  await IntegrationModel.findOneAndUpdate(
-    { key: integrationKey },
-    {
-      $inc: { totalCaptured: 1 },
-      lastSuccessfulSync: new Date(),
-      lastError: "",
-    }
-  );
 
   return {
     success: true,

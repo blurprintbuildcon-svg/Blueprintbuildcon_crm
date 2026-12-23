@@ -108,12 +108,6 @@ export default function LeadDashboardPage() {
             onStartChange={setStartDate}
             onEndChange={setEndDate}
           />
-          <Link
-            href="/lead-management/integrations"
-            className="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-600 text-xs text-gray-200 font-medium"
-          >
-            Integrations
-          </Link>
         </div>
       </div>
 
@@ -135,12 +129,6 @@ export default function LeadDashboardPage() {
               className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition"
             >
               + Add New Lead
-            </Link>
-            <Link
-              href="/lead-management/integrations"
-              className="px-6 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-200 font-medium transition"
-            >
-              Configure Integrations
             </Link>
           </div>
         </div>
