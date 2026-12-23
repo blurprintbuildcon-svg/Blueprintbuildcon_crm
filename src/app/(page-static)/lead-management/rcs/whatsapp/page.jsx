@@ -6,8 +6,8 @@ export default function RCSWhatsAppLeadsPage() {
     <LeadsTable
       fixedSource="rcs"
       fixedSubSource="whatsapp"
-      title="RCS Leads — WhatsApp Lead"
-      subtitle="RCS campaign leads directed to or captured via WhatsApp"
+      title="RCS Leads — WhatsApp"
+      subtitle="RCS campaign leads handled or captured via WhatsApp"
     />
   );
 }

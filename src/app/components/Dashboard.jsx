@@ -135,7 +135,7 @@ const Dashboard = () => {
   })).filter((d) => d.value > 0);
 
   const src = dashboard?.sourceBreakdown || {
-    rcs: { total: 0, whatsapp: 0, website: 0 },
+    rcs: { total: 0, call: 0, email: 0, whatsapp: 0 },
     website: 0,
     meta_ads: 0,
     facebook_ads: 0,
@@ -367,7 +367,7 @@ const Dashboard = () => {
               </Link>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
-              {/* RCS with WhatsApp & Website sub-sources */}
+              {/* RCS with Call & Email sub-sources */}
               <div className="bg-[#111827] border border-blue-500/40 rounded-xl p-3.5 flex flex-col justify-between">
                 <Link href="/lead-management/rcs" className="group">
                   <div className="flex items-center justify-between">
@@ -381,16 +381,22 @@ const Dashboard = () => {
                 </Link>
                 <div className="flex flex-wrap gap-1.5 mt-2.5 pt-2 border-t border-gray-800">
                   <Link
-                    href="/lead-management/rcs/whatsapp"
+                    href="/lead-management/rcs/call"
                     className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30"
                   >
-                    WhatsApp: {src.rcs.whatsapp}
+                    Call: {src.rcs.call}
                   </Link>
                   <Link
-                    href="/lead-management/rcs/website"
+                    href="/lead-management/rcs/email"
                     className="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/30"
                   >
-                    Website: {src.rcs.website}
+                    Email: {src.rcs.email}
+                  </Link>
+                  <Link
+                    href="/lead-management/rcs/whatsapp"
+                    className="text-[10px] px-2 py-0.5 rounded bg-green-500/15 text-green-300 border border-green-500/30 hover:bg-green-500/30"
+                  >
+                    WhatsApp: {src.rcs.whatsapp}
                   </Link>
                 </div>
               </div>

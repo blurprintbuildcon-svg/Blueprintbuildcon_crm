@@ -129,8 +129,9 @@ export async function GET(req) {
     const sourceBreakdown = {
       rcs: {
         total: rcsLeads.length,
+        call: rcsLeads.filter((l) => l.subSource === "call").length,
+        email: rcsLeads.filter((l) => l.subSource === "email").length,
         whatsapp: rcsLeads.filter((l) => l.subSource === "whatsapp").length,
-        website: rcsLeads.filter((l) => l.subSource === "website").length,
       },
       website: leads.filter((l) => l.source === "website").length,
       meta_ads: leads.filter(
