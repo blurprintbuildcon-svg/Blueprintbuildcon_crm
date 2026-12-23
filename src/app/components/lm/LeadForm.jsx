@@ -22,6 +22,7 @@ const INITIAL = {
   city: "",
   address: "",
   source: "manual",
+  subSource: "",
   sourceCategory: "",
   service: "Residential Construction",
   serviceDescription: "",
@@ -56,14 +57,10 @@ export default function LeadForm() {
 
   useEffect(() => {
     Promise.all([
-      axios.get("/api/lead-sources"),
       axios.get("/api/employees"),
       axios.get("/api/campaigns"),
     ])
-      .then(([sRes, eRes, cRes]) => {
-        if (sRes.data?.data?.length) {
-          setSources(sRes.data.data.filter((s) => s.isActive !== false));
-        }
+      .then(([eRes, cRes]) => {
         setEmployees((eRes.data?.data || []).filter((e) => e.role === "employee"));
         setCampaigns(cRes.data?.data || []);
       })
@@ -192,10 +189,36 @@ export default function LeadForm() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
             <label className={labelCls}>Lead Source *</label>
-            <select required className={inputCls} value={form.source} onChange={(e) => set("source", e.target.value)}>
+            <select
+              required
+              className={inputCls}
+              value={form.source}
+              onChange={(e) => {
+                const next = e.target.value;
+                setForm((f) => ({
+                  ...f,
+                  source: next,
+                  subSource: next === "rcs" ? f.subSource : "",
+                }));
+              }}
+            >
               {sources.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
             </select>
           </div>
+          {form.source === "rcs" && (
+            <div>
+              <label className={labelCls}>RCS Sub-Source</label>
+              <select
+                className={inputCls}
+                value={form.subSource}
+                onChange={(e) => set("subSource", e.target.value)}
+              >
+                <option value="">-- Select RCS Sub-Source --</option>
+                <option value="whatsapp">WhatsApp Lead</option>
+                <option value="website">Website Lead</option>
+              </select>
+            </div>
+          )}
           <div>
             <label className={labelCls}>Source Category</label>
             <input className={inputCls} value={form.sourceCategory} onChange={(e) => set("sourceCategory", e.target.value)} placeholder="e.g. Paid Social" />

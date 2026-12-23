@@ -21,6 +21,7 @@ import Loader from "../Loader";
 
 export default function LeadsTable({
   fixedSource = "",
+  fixedSubSource = "",
   title = "All Leads",
   subtitle = "",
   showSourceColumn = true,
@@ -92,6 +93,7 @@ export default function LeadsTable({
       });
       if (search.trim()) params.set("search", search.trim());
       if (fixedSource || source) params.set("source", fixedSource || source);
+      if (fixedSubSource) params.set("subSource", fixedSubSource);
       if (campaign) params.set("campaign", campaign);
       if (employeeScope || employee) params.set("employee", employeeScope || employee);
       if (status) params.set("status", status);
@@ -114,7 +116,7 @@ export default function LeadsTable({
 
   useEffect(() => {
     fetchLeads(page);
-  }, [fixedSource, source, campaign, employeeScope, employee, status, priority, state, service, range, startDate, endDate, sortBy, sortOrder, page]);
+  }, [fixedSource, fixedSubSource, source, campaign, employeeScope, employee, status, priority, state, service, range, startDate, endDate, sortBy, sortOrder, page]);
 
   const toggleSelectAll = () => {
     if (selectedIds.length === leads.length) {
@@ -258,6 +260,7 @@ export default function LeadsTable({
       const params = new URLSearchParams({ page: "1", limit: "500", range });
       if (search.trim()) params.set("search", search.trim());
       if (fixedSource || source) params.set("source", fixedSource || source);
+      if (fixedSubSource) params.set("subSource", fixedSubSource);
       if (campaign) params.set("campaign", campaign);
       if (employeeScope || employee) params.set("employee", employeeScope || employee);
       if (status) params.set("status", status);

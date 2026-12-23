@@ -14,6 +14,7 @@ const LeadSchema = new mongoose.Schema(
 
     // Source tracking
     source: { type: String, required: true, index: true },
+    subSource: { type: String, default: "", index: true },
     firstSource: { type: String, required: true },
     latestSource: { type: String, required: true },
     sourceCategory: { type: String, default: "" },

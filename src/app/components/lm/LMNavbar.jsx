@@ -21,7 +21,6 @@ export default function LMNavbar() {
               { label: "All Leads", href: "/lead-management/all" },
               { label: "Pipeline", href: "/lead-management/pipeline" },
               { label: "Follow-ups", href: "/lead-management/follow-ups" },
-              { label: "Analytics", href: "/lead-management/analytics" },
             ].map((item) => {
               const active =
                 item.href === "/lead-management"

@@ -25,6 +25,7 @@ export async function POST(req) {
         mobile: body.mobile || body.phoneNumber || body.msisdn || "",
         email: body.email || "",
         service: body.service || "Residential Construction",
+        subSource: body.subSource || "",
         description: body.message || body.interaction || "RCS campaign response",
         campaignId: body.campaignId || "",
         campaignName: body.campaignName || "",

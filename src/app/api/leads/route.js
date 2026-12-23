@@ -19,6 +19,7 @@ export async function GET(req) {
     const limit = Math.min(500, Math.max(1, parseInt(searchParams.get("limit") || "25", 10)));
     const search = (searchParams.get("search") || "").trim();
     const source = searchParams.get("source") || "";
+    const subSource = searchParams.get("subSource") || "";
     const campaign = searchParams.get("campaign") || "";
     const employee = searchParams.get("employee") || "";
     const status = searchParams.get("status") || "";
@@ -41,6 +42,7 @@ export async function GET(req) {
         query.source = source;
       }
     }
+    if (subSource) query.subSource = subSource;
     if (campaign) query.campaignId = campaign;
     if (employee === "unassigned") query.assignedTo = "";
     else if (employee) query.assignedTo = employee;
@@ -183,6 +185,7 @@ export async function POST(req) {
       city: body.city || "",
       address: body.address || "",
       source,
+      subSource: String(body.subSource || "").trim().toLowerCase(),
       firstSource: duplicate ? duplicate.firstSource : source,
       latestSource: source,
       sourceCategory: body.sourceCategory || "",
