@@ -110,42 +110,17 @@ export async function POST(req) {
     const customerName = String(body.customerName || "").trim();
     const rawMobile = body.mobile || body.mobileNumber || "";
     const mobile = normalizePhone(rawMobile);
-    const source = String(
-      body.source || body.leadSource || ""
-    )
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, "_");
-    const service = String(body.service || body.projectType || "Residential Construction").trim();
+    const source =
+      String(body.source || body.leadSource || "manual")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "_") || "manual";
+    const service = String(body.service || body.projectType || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
 
-    if (!customerName) {
-      return NextResponse.json(
-        { success: false, error: "Customer Name is required." },
-        { status: 400 }
-      );
-    }
-    if (!mobile || mobile.length < 7) {
-      return NextResponse.json(
-        { success: false, error: "A valid Mobile Number is required." },
-        { status: 400 }
-      );
-    }
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
         { success: false, error: "Please enter a valid Email address." },
-        { status: 400 }
-      );
-    }
-    if (!source) {
-      return NextResponse.json(
-        { success: false, error: "Lead Source is required." },
-        { status: 400 }
-      );
-    }
-    if (!service) {
-      return NextResponse.json(
-        { success: false, error: "Interested Service is required." },
         { status: 400 }
       );
     }

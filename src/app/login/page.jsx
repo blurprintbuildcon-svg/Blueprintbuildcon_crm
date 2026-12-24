@@ -35,7 +35,7 @@ export default function LoginPage() {
   return (
     <section className="bg-gray-200 h-[100vh] flex flex-col justify-center items-center">
       <h4 className="absolute top-10  text-4xl text-center font-bold mt-10 font-serif">
-        Welcome to, Corporate Software Solutions
+        Welcome to, Blueprint Buildcon
       </h4>
       <form
         onSubmit={handleSubmit(handleSubmitForm)}

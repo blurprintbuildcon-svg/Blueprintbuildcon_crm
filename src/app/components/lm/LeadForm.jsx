@@ -6,16 +6,16 @@ import toast from "react-hot-toast";
 import { EMPTY_LEAD, LEAD_FIELDS } from "@/app/lib/leadFields";
 
 const SOURCE_OPTIONS = [
-  { key: "rcs", label: "RCS" },
-  { key: "website", label: "Website" },
-  { key: "facebook_ads", label: "Facebook Ads" },
-  { key: "instagram_ads", label: "Instagram Ads" },
-  { key: "google_ads", label: "Google Ads" },
-  { key: "whatsapp", label: "WhatsApp" },
-  { key: "phone_call", label: "Phone Call" },
-  { key: "email", label: "Email" },
-  { key: "referral", label: "Referral" },
-  { key: "manual", label: "Manual" },
+  { key: "rcs_call", label: "RCS - Call", source: "rcs", subSource: "call" },
+  { key: "rcs_email", label: "RCS - Email", source: "rcs", subSource: "email" },
+  { key: "rcs_whatsapp", label: "RCS - WhatsApp", source: "rcs", subSource: "whatsapp" },
+  { key: "website", label: "Website Leads", source: "website", subSource: "" },
+  { key: "meta_ads", label: "Meta Ads Leads", source: "facebook_ads", subSource: "" },
+  { key: "google_ads", label: "Google Ads Leads", source: "google_ads", subSource: "" },
+  { key: "whatsapp", label: "WhatsApp Leads", source: "whatsapp", subSource: "" },
+  { key: "manual", label: "Manual Leads", source: "manual", subSource: "" },
+  { key: "referral", label: "Referral", source: "referral", subSource: "" },
+  { key: "other", label: "Other", source: "other", subSource: "" },
 ];
 
 export default function LeadForm() {
@@ -40,18 +40,14 @@ export default function LeadForm() {
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
   const submit = async (addAnother = false) => {
-    if (!form.customerName.trim()) {
-      return toast.error("Customer Name is required.");
-    }
-    if (!/^[0-9+\-\s()]{7,15}$/.test(form.mobileNumber.trim())) {
-      return toast.error("Enter a valid Mobile Number.");
-    }
-
+    const selectedSource = SOURCE_OPTIONS.find((o) => o.key === form.leadSource);
     const payload = {
       ...form,
       mobile: form.mobileNumber,
-      source: form.leadSource || "manual",
-      service: form.projectType || "Residential Construction",
+      source: selectedSource?.source || form.leadSource || "manual",
+      subSource: selectedSource?.subSource ?? form.subSource ?? "",
+      leadSource: selectedSource?.label || form.leadSource || "",
+      service: form.projectType || "",
     };
 
     try {
@@ -120,48 +116,29 @@ export default function LeadForm() {
           {LEAD_FIELDS.map((field) => {
             if (field.key === "leadSource") {
               return (
-                <React.Fragment key={field.key}>
-                  <div>
-                    <label className={labelCls}>
-                      {field.label}
-                      <span className="text-red-400 ml-1">*</span>
-                    </label>
-                    <select
-                      className={inputCls}
-                      value={form.leadSource}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setForm((f) => ({
-                          ...f,
-                          leadSource: val,
-                          subSource: val === "rcs" ? f.subSource : "",
-                        }));
-                      }}
-                    >
-                      {SOURCE_OPTIONS.map((opt) => (
-                        <option key={opt.key} value={opt.key}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {form.leadSource === "rcs" && (
-                    <div>
-                      <label className={labelCls}>RCS Sub-Source</label>
-                      <select
-                        className={inputCls}
-                        value={form.subSource}
-                        onChange={(e) => set("subSource", e.target.value)}
-                      >
-                        <option value="">-- Select RCS Sub-Source --</option>
-                        <option value="call">Call</option>
-                        <option value="email">Email</option>
-                        <option value="whatsapp">WhatsApp</option>
-                      </select>
-                    </div>
-                  )}
-                </React.Fragment>
+                <div key={field.key}>
+                  <label className={labelCls}>{field.label}</label>
+                  <select
+                    className={inputCls}
+                    value={form.leadSource}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const match = SOURCE_OPTIONS.find((o) => o.key === val);
+                      setForm((f) => ({
+                        ...f,
+                        leadSource: val,
+                        subSource: match?.subSource || "",
+                      }));
+                    }}
+                  >
+                    <option value="">-- Select Lead Source --</option>
+                    {SOURCE_OPTIONS.map((opt) => (
+                      <option key={opt.key} value={opt.key}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               );
             }
 
@@ -190,10 +167,7 @@ export default function LeadForm() {
                 key={field.key}
                 className={field.fullWidth ? "md:col-span-2 lg:col-span-3" : ""}
               >
-                <label className={labelCls}>
-                  {field.label}
-                  {field.required && <span className="text-red-400 ml-1">*</span>}
-                </label>
+                <label className={labelCls}>{field.label}</label>
 
                 {field.type === "select" ? (
                   <select

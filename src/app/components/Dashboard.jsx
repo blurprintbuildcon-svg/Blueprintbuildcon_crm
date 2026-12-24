@@ -70,10 +70,12 @@ const Dashboard = () => {
     try {
       setLoading(true);
       setError("");
-      const params = new URLSearchParams({ range });
+      const params = new URLSearchParams({ range, _t: String(Date.now()) });
       if (range === "custom" && startDate) params.set("start", startDate);
       if (range === "custom" && endDate) params.set("end", endDate);
-      const res = await axios.get(`/api/dashboard?${params.toString()}`);
+      const res = await axios.get(`/api/dashboard?${params.toString()}`, {
+        headers: { "Cache-Control": "no-cache" },
+      });
       if (res.data?.success) {
         setDashboard(res.data);
       } else {
@@ -234,7 +236,7 @@ const Dashboard = () => {
                 label: "Bulk Data",
                 value: kpis.bulkData ?? 0,
                 sub: "bulkdatas collection",
-                href: "/data",
+                href: "/data?tab=bulk",
                 color: "text-teal-400",
               },
               {
@@ -333,7 +335,7 @@ const Dashboard = () => {
                 return (
                   <Link
                     key={c.key}
-                    href="/data"
+                    href={`/data?status=${c.key}`}
                     className={`bg-[#0b1220] border ${c.cardCls} rounded-xl p-3.5 transition`}
                   >
                     <div className="flex items-center justify-between">

@@ -5,8 +5,8 @@ const DataSchema = new mongoose.Schema(
     leadId: { type: String, default: "" },
     leadSource: { type: String, default: "" },
     callStatus: { type: String, default: "" },
-    customerName: { type: String, required: true },
-    mobileNumber: { type: String, required: true },
+    customerName: { type: String, default: "" },
+    mobileNumber: { type: String, default: "" },
     callFollowUps: { type: String, default: "" },
     projectType: { type: String, default: "" },
     constructionRequirement: { type: String, default: "" },
@@ -33,7 +33,11 @@ const DataSchema = new mongoose.Schema(
   }
 );
 
-if (mongoose.models.Data && !mongoose.models.Data.schema.path("leadId")) {
+if (
+  mongoose.models.Data &&
+  (!mongoose.models.Data.schema.path("leadId") ||
+    mongoose.models.Data.schema.path("customerName")?.isRequired)
+) {
   delete mongoose.models.Data;
 }
 

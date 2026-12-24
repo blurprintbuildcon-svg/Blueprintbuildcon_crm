@@ -15,8 +15,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Corporate Software Solutions",
-  description: "",
+  title: "Blueprint Buildcon",
+  description: "Blueprint Buildcon CRM & Lead Management System",
+  icons: {
+    icon: "/favicon.png",
+    shortcut: "/favicon.png",
+    apple: "/favicon.png",
+  },
 };
 
 export default async function RootLayout({ children }) {

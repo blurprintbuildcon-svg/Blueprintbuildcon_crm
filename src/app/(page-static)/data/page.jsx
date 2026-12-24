@@ -78,6 +78,18 @@ const DataPage = () => {
   };
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get("tab");
+    const statusParam = params.get("status");
+    if (tabParam === "bulk" || tabParam === "leads") {
+      setActiveTab(tabParam);
+    }
+    if (
+      statusParam &&
+      ["all", "hot", "warm", "cold", "closed"].includes(statusParam.toLowerCase())
+    ) {
+      setStatusFilter(statusParam.toLowerCase());
+    }
     getAllData();
   }, []);
 

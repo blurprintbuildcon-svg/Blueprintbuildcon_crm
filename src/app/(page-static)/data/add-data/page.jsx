@@ -107,7 +107,7 @@ const Page = () => {
         message: "Enter a valid mobile number.",
       };
       opts.validate = async (value) =>
-        await checkDuplicate("mobileNumber", value);
+        value ? await checkDuplicate("mobileNumber", value) : true;
     }
     if (field.key === "leadId") {
       opts.validate = async (value) =>
@@ -126,10 +126,6 @@ const Page = () => {
           <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
             <div>
               <h1 className="text-3xl font-bold text-white">Add New Lead</h1>
-              <p className="text-gray-400 text-sm mt-1">
-                Fields marked with <span className="text-red-400">*</span> are
-                required.
-              </p>
             </div>
             <button
               type="button"
