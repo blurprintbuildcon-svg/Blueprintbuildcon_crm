@@ -149,10 +149,24 @@ export default function LeadsTable({
 
   const handleEditSave = async (updated) => {
     try {
+      const labelMap = {
+        "RCS - Call": { source: "rcs", subSource: "call" },
+        "RCS - Email": { source: "rcs", subSource: "email" },
+        "RCS - WhatsApp": { source: "rcs", subSource: "whatsapp" },
+        "Website Leads": { source: "website", subSource: "" },
+        "Meta Ads Leads": { source: "facebook_ads", subSource: "" },
+        "Google Ads Leads": { source: "google_ads", subSource: "" },
+        "WhatsApp Leads": { source: "whatsapp", subSource: "" },
+        "Manual Leads": { source: "manual", subSource: "" },
+        Referral: { source: "referral", subSource: "" },
+        Other: { source: "other", subSource: "" },
+      };
+      const mapped = labelMap[updated.leadSource];
       const payload = {
         ...updated,
         mobile: updated.mobileNumber || updated.mobile,
-        source: updated.leadSource || updated.source,
+        source: mapped ? mapped.source : updated.source || updated.leadSource,
+        subSource: mapped ? mapped.subSource : updated.subSource || "",
         service: updated.projectType || updated.service,
         performedBy: employeeScope ? "Employee" : "Admin",
       };

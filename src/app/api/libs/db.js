@@ -1,17 +1,35 @@
 import mongoose from "mongoose";
-import { NextResponse } from "next/server";
+
+const cached = globalThis._mongooseCache || { conn: null, promise: null };
+globalThis._mongooseCache = cached;
 
 export const connectDB = async () => {
-    try {
-        if (!process.env.MONGODB_URI){
-            return NextResponse.json({message: "No URI available"})
-        }
+  if (cached.conn && mongoose.connection.readyState === 1) {
+    return cached.conn;
+  }
 
-        await mongoose.connect(process.env.MONGODB_URI);
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error("MONGODB_URI is not defined in environment variables.");
+  }
 
-        console.log("MongoDB connection successfull");
-        
-    } catch (error) {
-        console.log("MongoDB connection failed", error);
-    }
-}
+  if (!cached.promise) {
+    cached.promise = mongoose
+      .connect(uri, {
+        bufferCommands: false,
+        maxPoolSize: 10,
+        serverSelectionTimeoutMS: 10000,
+      })
+      .then((m) => m);
+  }
+
+  try {
+    cached.conn = await cached.promise;
+  } catch (error) {
+    cached.promise = null;
+    console.error("MongoDB connection failed:", error.message);
+    throw error;
+  }
+
+  return cached.conn;
+};

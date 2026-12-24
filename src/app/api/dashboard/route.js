@@ -13,6 +13,8 @@ import {
   todayISODate,
 } from "@/app/lib/lm/constants";
 
+export const dynamic = "force-dynamic";
+
 function classifyTemperature(item) {
   const leadStatus = String(item?.leadStatus || "").trim().toLowerCase();
   const outcome = String(item?.finalOutcome || "").trim().toLowerCase();
@@ -75,13 +77,26 @@ export async function GET(req) {
         .select("leadStatus finalOutcome createdAt")
         .lean(),
       fileModel.countDocuments(dateMatch),
-      LeadModel.find(dateMatch).lean(),
-      LeadModel.find(dateMatch).sort({ createdAt: -1 }).limit(8).lean(),
+      LeadModel.find(dateMatch)
+        .select("source subSource status assignedTo campaignId createdAt")
+        .lean(),
+      LeadModel.find(dateMatch)
+        .sort({ createdAt: -1 })
+        .limit(8)
+        .select("leadId customerName source subSource status createdAt")
+        .lean(),
       FollowUpModel.find()
         .sort({ followUpDate: 1, followUpTime: 1 })
+        .select("leadId customerName type remarks status followUpDate followUpTime")
         .lean(),
-      CampaignModel.find().sort({ createdAt: -1 }).lean(),
-      EmployeeModel.find({ role: "employee" }).sort({ employeeId: 1 }).lean(),
+      CampaignModel.find()
+        .sort({ createdAt: -1 })
+        .select("campaignId campaignName leadSource spend")
+        .lean(),
+      EmployeeModel.find({ role: "employee" })
+        .sort({ employeeId: 1 })
+        .select("employeeId name department")
+        .lean(),
     ]);
 
     const dataTemp = tallyTemperatures(dataRows);
@@ -230,43 +245,46 @@ export async function GET(req) {
       };
     });
 
-    return NextResponse.json({
-      success: true,
-      kpis: {
-        individualData: dataRows.length,
-        bulkData: bulkRows.length,
-        csvData: csvCount,
-        totalLeads,
-        todaysLeads,
-        newLeads: statusCount("new"),
-        assignedLeads: leads.filter((l) => Boolean(l.assignedTo)).length,
-        contactedLeads: statusCount("contacted"),
-        interestedLeads: statusCount("interested"),
-        convertedLeads,
-        lostLeads: statusCount("lost") + statusCount("not_interested"),
-        conversionRate,
-        pendingFollowUps:
-          todayPendingFollowUps.length +
-          overdueFollowUps.length +
-          upcomingFollowUps.length,
-        todayFollowUps: todayPendingFollowUps.length,
-        overdueFollowUps: overdueFollowUps.length,
-        completedFollowUps: completedFollowUps.length,
+    return NextResponse.json(
+      {
+        success: true,
+        kpis: {
+          individualData: dataRows.length,
+          bulkData: bulkRows.length,
+          csvData: csvCount,
+          totalLeads,
+          todaysLeads,
+          newLeads: statusCount("new"),
+          assignedLeads: leads.filter((l) => Boolean(l.assignedTo)).length,
+          contactedLeads: statusCount("contacted"),
+          interestedLeads: statusCount("interested"),
+          convertedLeads,
+          lostLeads: statusCount("lost") + statusCount("not_interested"),
+          conversionRate,
+          pendingFollowUps:
+            todayPendingFollowUps.length +
+            overdueFollowUps.length +
+            upcomingFollowUps.length,
+          todayFollowUps: todayPendingFollowUps.length,
+          overdueFollowUps: overdueFollowUps.length,
+          completedFollowUps: completedFollowUps.length,
+        },
+        dataTemperature: {
+          combined: combinedTemp,
+          individual: dataTemp,
+          bulk: bulkTemp,
+        },
+        sourceBreakdown,
+        sourceChart,
+        pipelineChart,
+        monthlyTrend,
+        urgentFollowUps,
+        recentLeads,
+        campaignStats,
+        employeeWorkload,
       },
-      dataTemperature: {
-        combined: combinedTemp,
-        individual: dataTemp,
-        bulk: bulkTemp,
-      },
-      sourceBreakdown,
-      sourceChart,
-      pipelineChart,
-      monthlyTrend,
-      urgentFollowUps,
-      recentLeads,
-      campaignStats,
-      employeeWorkload,
-    });
+      { headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
   } catch (error) {
     console.error("GET /api/dashboard error:", error);
     return NextResponse.json(

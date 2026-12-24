@@ -3,8 +3,8 @@ import mongoose from "mongoose";
 const LeadSchema = new mongoose.Schema(
   {
     leadId: { type: String, required: true, unique: true, index: true },
-    customerName: { type: String, required: true, trim: true },
-    mobile: { type: String, required: true, index: true, trim: true },
+    customerName: { type: String, default: "", trim: true },
+    mobile: { type: String, default: "", index: true, trim: true },
     alternateMobile: { type: String, default: "", trim: true },
     email: { type: String, default: "", trim: true, lowercase: true },
     companyName: { type: String, default: "", trim: true },
@@ -13,14 +13,14 @@ const LeadSchema = new mongoose.Schema(
     address: { type: String, default: "" },
 
     // Source tracking
-    source: { type: String, required: true, index: true },
+    source: { type: String, default: "manual", index: true },
     subSource: { type: String, default: "", index: true },
-    firstSource: { type: String, required: true },
-    latestSource: { type: String, required: true },
+    firstSource: { type: String, default: "manual" },
+    latestSource: { type: String, default: "manual" },
     sourceCategory: { type: String, default: "" },
 
     // Lead details
-    service: { type: String, required: true, index: true },
+    service: { type: String, default: "", index: true },
     serviceDescription: { type: String, default: "" },
     priority: {
       type: String,
@@ -107,7 +107,8 @@ LeadSchema.index({ assignedTo: 1, status: 1 });
 if (
   mongoose.models.LMLead &&
   (!mongoose.models.LMLead.schema.path("subSource") ||
-    !mongoose.models.LMLead.schema.path("quotationAmount"))
+    !mongoose.models.LMLead.schema.path("quotationAmount") ||
+    mongoose.models.LMLead.schema.path("customerName")?.isRequired)
 ) {
   delete mongoose.models.LMLead;
 }

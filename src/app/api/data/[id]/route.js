@@ -24,7 +24,7 @@ export async function GET() {
   try {
     await connectDB();
 
-    const getData = await DataModels.find().sort({_id:-1});
+    const getData = await DataModels.find().sort({ _id: -1 }).lean();
     if (!getData) {
       return NextResponse.json({ message: "No data available" });
     }
