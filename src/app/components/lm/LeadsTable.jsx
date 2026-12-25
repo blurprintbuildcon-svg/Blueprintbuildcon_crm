@@ -42,6 +42,7 @@ function getCellValue(lead, field) {
 export default function LeadsTable({
   fixedSource = "",
   fixedSubSource = "",
+  includeAll = false,
   title = "All Leads",
   subtitle = "",
   employeeScope = "",
@@ -101,6 +102,7 @@ export default function LeadsTable({
       if (search.trim()) params.set("search", search.trim());
       if (fixedSource || source) params.set("source", fixedSource || source);
       if (fixedSubSource) params.set("subSource", fixedSubSource);
+      if (includeAll) params.set("includeAll", "true");
       if (employeeScope) params.set("employee", employeeScope);
       if (range === "custom" && startDate) params.set("start", startDate);
       if (range === "custom" && endDate) params.set("end", endDate);
@@ -120,7 +122,7 @@ export default function LeadsTable({
 
   useEffect(() => {
     fetchLeads(page);
-  }, [fixedSource, fixedSubSource, source, employeeScope, range, startDate, endDate, page]);
+  }, [fixedSource, fixedSubSource, includeAll, source, employeeScope, range, startDate, endDate, page]);
 
   // Client-side Hot / Warm / Cold / Closed filter
   const visibleLeads = leads.filter((lead) => {
@@ -149,6 +151,29 @@ export default function LeadsTable({
 
   const handleEditSave = async (updated) => {
     try {
+      if (updated._origin === "data") {
+        const res = await axios.put(`/api/data/${updated._id}`, updated);
+        if (res.data?.success) {
+          toast.success("Data record updated");
+          setEditLead(null);
+          fetchLeads(page);
+        }
+        return;
+      }
+      if (updated._origin === "bulk") {
+        const res = await axios.put("/api/bulk-data", updated);
+        if (res.data?.success) {
+          toast.success("Bulk record updated");
+          setEditLead(null);
+          fetchLeads(page);
+        }
+        return;
+      }
+      if (updated._origin === "csv") {
+        toast("CSV rows are read-only here. Manage them in Upload CSV.");
+        setEditLead(null);
+        return;
+      }
       const labelMap = {
         "RCS - Call": { source: "rcs", subSource: "call" },
         "RCS - Email": { source: "rcs", subSource: "email" },
@@ -181,12 +206,18 @@ export default function LeadsTable({
     }
   };
 
-  const handleDelete = async (leadId) => {
-    if (!confirm(`Delete lead ${leadId}?`)) return;
+  const handleDelete = async (lead) => {
+    const label = lead.leadId || lead.customerName || "this record";
+    if (!confirm(`Delete ${label}?`)) return;
     try {
-      const res = await axios.delete(`/api/leads/${leadId}`);
+      const res =
+        lead._origin === "data"
+          ? await axios.delete(`/api/data/${lead._id}`)
+          : lead._origin === "bulk"
+          ? await axios.delete(`/api/bulk-data?id=${lead._id}`)
+          : await axios.delete(`/api/leads/${lead.leadId}`);
       if (res.data?.success) {
-        toast.success(`Deleted ${leadId}`);
+        toast.success(`Deleted ${label}`);
         fetchLeads(page);
       }
     } catch {
@@ -239,6 +270,7 @@ export default function LeadsTable({
       if (search.trim()) params.set("search", search.trim());
       if (fixedSource || source) params.set("source", fixedSource || source);
       if (fixedSubSource) params.set("subSource", fixedSubSource);
+      if (includeAll) params.set("includeAll", "true");
       if (employeeScope) params.set("employee", employeeScope);
 
       const res = await axios.get(`/api/leads?${params.toString()}`);
@@ -434,9 +466,9 @@ export default function LeadsTable({
                 </tr>
               </thead>
               <tbody>
-                {visibleLeads.map((lead) => (
+                {visibleLeads.map((lead, idx) => (
                   <tr
-                    key={lead.leadId}
+                    key={`${lead._origin || "lead"}-${lead._id || lead.leadId}-${idx}`}
                     className="hover:bg-[#1f2937]/60 transition"
                   >
                     <td className="p-3 border border-gray-800">
@@ -516,9 +548,9 @@ export default function LeadsTable({
                         >
                           F/U
                         </button>
-                        {!employeeScope && (
+                        {!employeeScope && lead._origin !== "csv" && (
                           <button
-                            onClick={() => handleDelete(lead.leadId)}
+                            onClick={() => handleDelete(lead)}
                             className="cursor-pointer px-2 py-1 rounded bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white"
                           >
                             Del

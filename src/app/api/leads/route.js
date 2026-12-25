@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/app/api/libs/db";
 import { LeadModel } from "@/app/api/models/lm/lead-schema";
+import { DataModels } from "@/app/api/models/data-schema";
+import { BulkDataModel } from "@/app/api/models/bulk-data-schema";
+import fileModel from "@/app/api/models/csv-schema";
 import { EmployeeModel } from "@/app/api/models/lm/employee-schema";
 import { computeDateBounds } from "@/app/lib/lm/constants";
 import {
@@ -32,6 +35,131 @@ export async function GET(req) {
     const end = searchParams.get("end") || "";
     const sortBy = searchParams.get("sortBy") || "createdAt";
     const sortOrder = searchParams.get("sortOrder") === "asc" ? 1 : -1;
+    const includeAll = searchParams.get("includeAll") === "true";
+
+    const { from, to } = computeDateBounds(range, start, end);
+    const dateFilter = {};
+    if (from || to) {
+      dateFilter.createdAt = {};
+      if (from) dateFilter.createdAt.$gte = from;
+      if (to) dateFilter.createdAt.$lte = to;
+    }
+
+    if (includeAll && !campaign && !employee && !status && !priority && !state && !city && !service) {
+      const [lmLeads, dataRows, bulkRows, csvDocs] = await Promise.all([
+        LeadModel.find(dateFilter).sort({ createdAt: -1 }).lean(),
+        DataModels.find(dateFilter).sort({ createdAt: -1 }).lean(),
+        BulkDataModel.find(dateFilter).sort({ createdAt: -1 }).lean(),
+        fileModel.find(dateFilter).sort({ createdAt: -1 }).lean(),
+      ]);
+
+      const normalizeRow = (row, origin, idx) => ({
+        ...row,
+        _id: String(row._id),
+        _origin: origin,
+        leadId: row.leadId || `${origin.toUpperCase()}-${idx + 1}`,
+        leadSource: row.leadSource || row.source || (origin === "bulk" ? "Bulk Upload" : origin === "csv" ? "CSV Upload" : origin === "data" ? "Data Entry" : ""),
+        source: row.source || (origin === "bulk" ? "bulk" : origin === "csv" ? "csv" : origin === "data" ? "manual" : "manual"),
+        customerName: row.customerName || "",
+        mobileNumber: row.mobileNumber || row.mobile || "",
+        mobile: row.mobile || row.mobileNumber || "",
+        leadStatus: row.leadStatus || row.status || "",
+        createdAt: row.createdAt || new Date(),
+      });
+
+      const csvRows = csvDocs.map((d, i) => {
+        const raw = d.csvData && typeof d.csvData === "object" ? d.csvData : {};
+        return normalizeRow(
+          {
+            _id: d._id,
+            leadId: raw.leadId ?? raw["Lead ID"] ?? "",
+            bdeName: raw.bdeName ?? raw["BDE Name"] ?? "",
+            leadSource: raw.leadSource ?? raw["Lead Source"] ?? "CSV Upload",
+            callStatus: raw.callStatus ?? raw["Call Status"] ?? "",
+            customerName: raw.customerName ?? raw["Customer Name"] ?? "",
+            mobileNumber: raw.mobileNumber ?? raw["Mobile Number"] ?? "",
+            callFollowUps: raw.callFollowUps ?? raw["Call Follow Ups"] ?? "",
+            projectType: raw.projectType ?? raw["Project Type"] ?? "",
+            constructionRequirement: raw.constructionRequirement ?? raw["Construction Requirement"] ?? "",
+            city: raw.city ?? raw["City"] ?? "",
+            pincode: raw.pincode ?? raw["Pincode"] ?? "",
+            numberOfFloors: raw.numberOfFloors ?? raw["Number of Floors"] ?? "",
+            mapDrawingAvailable: raw.mapDrawingAvailable ?? raw["Map / Drawing Available"] ?? "",
+            expectedStartDate: raw.expectedStartDate ?? raw["Expected Start Date"] ?? "",
+            decisionMaker: raw.decisionMaker ?? raw["Decision Maker"] ?? "",
+            previousContractorDiscussion: raw.previousContractorDiscussion ?? raw["Previous Contractor Discussion"] ?? "",
+            customerRequirementNotes: raw.customerRequirementNotes ?? raw["Customer Requirement / Notes"] ?? "",
+            leadStatus: raw.leadStatus ?? raw["Lead Status"] ?? "",
+            siteVisitStatus: raw.siteVisitStatus ?? raw["Site Visit Status"] ?? "",
+            siteVisitDate: raw.siteVisitDate ?? raw["Site Visit Date"] ?? "",
+            quotationStatus: raw.quotationStatus ?? raw["Quotation Status"] ?? "",
+            quotationAmount: raw.quotationAmount ?? raw["Quotation Amount (₹)"] ?? "",
+            lastFollowUpDate: raw.lastFollowUpDate ?? raw["Last Follow-up Date"] ?? "",
+            nextFollowUpDate: raw.nextFollowUpDate ?? raw["Next Follow-up Date"] ?? "",
+            followUpRemarks: raw.followUpRemarks ?? raw["Follow-up Remarks"] ?? "",
+            assignedTo: raw.assignedTo ?? raw["Assigned To"] ?? "",
+            finalOutcome: raw.finalOutcome ?? raw["Final Outcome"] ?? "",
+            createdAt: d.createdAt,
+          },
+          "csv",
+          i
+        );
+      });
+
+      let combined = [
+        ...lmLeads.map((r, i) => normalizeRow(r, "lead", i)),
+        ...dataRows.map((r, i) => normalizeRow(r, "data", i)),
+        ...bulkRows.map((r, i) => normalizeRow(r, "bulk", i)),
+        ...csvRows,
+      ];
+
+      if (source) {
+        if (source === "meta_ads") {
+          combined = combined.filter(
+            (r) => r.source === "facebook_ads" || r.source === "instagram_ads"
+          );
+        } else {
+          combined = combined.filter(
+            (r) =>
+              r.source === source ||
+              String(r.leadSource || "").toLowerCase().includes(source.replace(/_/g, " "))
+          );
+        }
+      }
+
+      if (search) {
+        const q = search.toLowerCase();
+        combined = combined.filter((r) =>
+          [
+            r.leadId,
+            r.bdeName,
+            r.customerName,
+            r.mobileNumber,
+            r.city,
+            r.pincode,
+            r.leadSource,
+            r.leadStatus,
+            r.projectType,
+          ].some((v) => String(v || "").toLowerCase().includes(q))
+        );
+      }
+
+      combined.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      const total = combined.length;
+      const sliced = combined.slice((page - 1) * limit, page * limit);
+
+      return NextResponse.json({
+        success: true,
+        data: sliced,
+        pagination: {
+          total,
+          page,
+          limit,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        },
+      });
+    }
 
     const query = {};
 
@@ -52,7 +180,6 @@ export async function GET(req) {
     if (city) query.city = new RegExp(city, "i");
     if (service) query.service = service;
 
-    const { from, to } = computeDateBounds(range, start, end);
     if (from || to) {
       query.createdAt = {};
       if (from) query.createdAt.$gte = from;
