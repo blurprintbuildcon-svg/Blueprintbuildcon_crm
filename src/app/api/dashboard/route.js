@@ -19,17 +19,13 @@ function classifyTemperature(item) {
   const leadStatus = String(item?.leadStatus || "").trim().toLowerCase();
   const outcome = String(item?.finalOutcome || "").trim().toLowerCase();
 
-  if (
-    leadStatus === "closed" ||
-    outcome === "won" ||
-    outcome === "lost" ||
-    outcome === "cancelled"
-  ) {
-    return "closed";
-  }
   if (leadStatus === "hot") return "hot";
   if (leadStatus === "warm") return "warm";
   if (leadStatus === "cold") return "cold";
+  if (leadStatus === "closed") return "closed";
+  if (outcome === "won" || outcome === "lost" || outcome === "cancelled") {
+    return "closed";
+  }
   return "other";
 }
 

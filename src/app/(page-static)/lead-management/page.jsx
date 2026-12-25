@@ -121,7 +121,7 @@ export default function LeadDashboardPage() {
             No Leads Yet
           </h2>
           <p className="text-sm text-gray-400 mb-5">
-            Connected to MongoDB (<code className="text-emerald-300">buleprint_crm</code>). Start adding real leads manually or connect your webhook channels.
+            Connected to <span className="text-emerald-300 font-medium">Blueprint Buildcon</span>. Start adding real leads manually or connect your webhook channels.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link
