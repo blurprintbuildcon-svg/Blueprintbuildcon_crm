@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 const DataSchema = new mongoose.Schema(
   {
     leadId: { type: String, default: "" },
+    bdeName: { type: String, default: "" },
     leadSource: { type: String, default: "" },
     callStatus: { type: String, default: "" },
     customerName: { type: String, default: "" },
@@ -11,6 +12,7 @@ const DataSchema = new mongoose.Schema(
     projectType: { type: String, default: "" },
     constructionRequirement: { type: String, default: "" },
     city: { type: String, default: "" },
+    pincode: { type: String, default: "" },
     numberOfFloors: { type: String, default: "" },
     mapDrawingAvailable: { type: String, default: "" },
     expectedStartDate: { type: String, default: "" },
@@ -36,6 +38,8 @@ const DataSchema = new mongoose.Schema(
 if (
   mongoose.models.Data &&
   (!mongoose.models.Data.schema.path("leadId") ||
+    !mongoose.models.Data.schema.path("bdeName") ||
+    !mongoose.models.Data.schema.path("pincode") ||
     mongoose.models.Data.schema.path("customerName")?.isRequired)
 ) {
   delete mongoose.models.Data;

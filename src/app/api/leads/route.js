@@ -157,6 +157,7 @@ export async function POST(req) {
     const leadId = await generateLeadId();
     const newLead = await LeadModel.create({
       leadId: body.leadId?.trim() || leadId,
+      bdeName: body.bdeName || "",
       customerName,
       mobile,
       mobileNumber: mobile,
@@ -165,6 +166,7 @@ export async function POST(req) {
       companyName: body.companyName || "",
       state: body.state || "",
       city: body.city || "",
+      pincode: body.pincode || "",
       address: body.address || "",
       source,
       leadSource: body.leadSource || source,

@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 const BulkDataSchema = new mongoose.Schema(
   {
     leadId: { type: String, default: "" },
+    bdeName: { type: String, default: "" },
     leadSource: { type: String, default: "" },
     callStatus: { type: String, default: "" },
     customerName: { type: String, default: "" },
@@ -11,6 +12,7 @@ const BulkDataSchema = new mongoose.Schema(
     projectType: { type: String, default: "" },
     constructionRequirement: { type: String, default: "" },
     city: { type: String, default: "" },
+    pincode: { type: String, default: "" },
     numberOfFloors: { type: String, default: "" },
     mapDrawingAvailable: { type: String, default: "" },
     expectedStartDate: { type: String, default: "" },
@@ -37,7 +39,9 @@ const BulkDataSchema = new mongoose.Schema(
 
 if (
   mongoose.models.BulkData &&
-  !mongoose.models.BulkData.schema.path("batchId")
+  (!mongoose.models.BulkData.schema.path("batchId") ||
+    !mongoose.models.BulkData.schema.path("bdeName") ||
+    !mongoose.models.BulkData.schema.path("pincode"))
 ) {
   delete mongoose.models.BulkData;
 }

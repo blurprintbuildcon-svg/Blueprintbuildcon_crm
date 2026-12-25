@@ -65,6 +65,8 @@ const LeadSchema = new mongoose.Schema(
     assignmentDate: { type: Date, default: null },
 
     // 25 Standard CRM Fields
+    bdeName: { type: String, default: "" },
+    pincode: { type: String, default: "" },
     leadSource: { type: String, default: "" },
     callStatus: { type: String, default: "" },
     mobileNumber: { type: String, default: "" },
@@ -108,6 +110,8 @@ if (
   mongoose.models.LMLead &&
   (!mongoose.models.LMLead.schema.path("subSource") ||
     !mongoose.models.LMLead.schema.path("quotationAmount") ||
+    !mongoose.models.LMLead.schema.path("bdeName") ||
+    !mongoose.models.LMLead.schema.path("pincode") ||
     mongoose.models.LMLead.schema.path("customerName")?.isRequired)
 ) {
   delete mongoose.models.LMLead;
