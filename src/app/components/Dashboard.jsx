@@ -160,8 +160,8 @@ const Dashboard = () => {
             CRM Dashboard
           </h1>
           <p className="text-xs sm:text-sm text-gray-400 mt-0.5">
-            Live overview connected to MongoDB (
-            <code className="text-emerald-400">buleprint_crm</code>)
+            Live overview for{" "}
+            <span className="text-emerald-400 font-medium">Blueprint Buildcon</span>
           </p>
         </div>
 

@@ -21,6 +21,9 @@ const matchesStatus = (lead, statusKey) => {
   const outcome = String(lead.finalOutcome || "").trim().toLowerCase();
 
   if (statusKey === "closed") {
+    if (leadStatus === "hot" || leadStatus === "warm" || leadStatus === "cold") {
+      return false;
+    }
     return (
       leadStatus === "closed" ||
       outcome === "won" ||
