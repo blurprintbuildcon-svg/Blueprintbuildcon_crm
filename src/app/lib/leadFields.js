@@ -1,5 +1,6 @@
 export const LEAD_FIELDS = [
   { key: "leadId", label: "Lead ID", type: "text", required: false },
+  { key: "bdeName", label: "BDE Name", type: "text", required: false },
   {
     key: "leadSource",
     label: "Lead Source",
@@ -55,6 +56,7 @@ export const LEAD_FIELDS = [
     type: "text",
   },
   { key: "city", label: "City", type: "text" },
+  { key: "pincode", label: "Pincode", type: "text" },
   { key: "numberOfFloors", label: "Number of Floors", type: "text" },
   {
     key: "mapDrawingAvailable",

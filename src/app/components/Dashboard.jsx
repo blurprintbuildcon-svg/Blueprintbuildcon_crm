@@ -222,33 +222,16 @@ const Dashboard = () => {
         </div>
       ) : (
         <>
-          {/* Row 1: 6 Executive KPI Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+          {/* Row 1: 3 Executive KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
               {
-                label: "Individual Data",
-                value: kpis.individualData ?? 0,
-                sub: "datas collection",
-                href: "/data",
-                color: "text-[#8275ff]",
-              },
-              {
-                label: "Bulk Data",
-                value: kpis.bulkData ?? 0,
-                sub: "bulkdatas collection",
-                href: "/data?tab=bulk",
-                color: "text-teal-400",
-              },
-              {
-                label: "CSV Data",
-                value: kpis.csvData ?? 0,
-                sub: "Uploaded CSV rows",
-                href: "/upload-csv",
-                color: "text-blue-400",
-              },
-              {
                 label: "Total Leads",
-                value: kpis.totalLeads ?? 0,
+                value:
+                  (kpis.individualData ?? 0) +
+                  (kpis.bulkData ?? 0) +
+                  (kpis.csvData ?? 0) +
+                  (kpis.totalLeads ?? 0),
                 sub: `${kpis.todaysLeads ?? 0} added today`,
                 href: "/lead-management/all",
                 color: "text-white",
