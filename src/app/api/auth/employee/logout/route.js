@@ -3,7 +3,8 @@ import { connectDB } from "@/app/api/libs/db";
 import { AUTH_COOKIE, getCookieSession } from "@/app/lib/auth";
 import { EmployeeSessionModel } from "@/app/api/models/employee-session-schema";
 import { EmployeeLoginLogModel } from "@/app/api/models/employee-login-log-schema";
-import { formatDateParts } from "@/app/lib/parseUserAgent";
+import { formatDateParts, formatDuration } from "@/app/lib/parseUserAgent";
+import { sendLogoutActivityAlertEmail } from "@/app/lib/mailer";
 
 export async function POST() {
   try {
@@ -21,15 +22,36 @@ export async function POST() {
         ? Math.max(0, Math.floor((now.getTime() - new Date(sess.loginAt).getTime()) / 1000))
         : 0;
 
-      await EmployeeLoginLogModel.findOneAndUpdate(
+      const logDoc = await EmployeeLoginLogModel.findOneAndUpdate(
         { sessionId: payload.sessionId },
         {
           sessionStatus: "Logged Out",
           logoutDate: dateStr,
           logoutTime: timeStr,
           sessionDuration: duration,
-        }
-      );
+        },
+        { new: true }
+      ).lean();
+
+      try {
+        await sendLogoutActivityAlertEmail({
+          employeeName: logDoc?.employeeName || payload.name || "",
+          employeeId: logDoc?.employeeId || payload.employeeId || "",
+          email: logDoc?.email || payload.email || "",
+          loginDate: logDoc?.loginDate || "",
+          loginTime: logDoc?.loginTime || "",
+          logoutDate: dateStr,
+          logoutTime: timeStr,
+          sessionDuration: formatDuration(duration),
+          ipAddress: logDoc?.ipAddress || "Unknown",
+          browser: logDoc?.browser || "Unknown",
+          operatingSystem: logDoc?.operatingSystem || "Unknown",
+          device: logDoc?.device || "Desktop",
+          sessionStatus: "Logged Out",
+        });
+      } catch (mailErr) {
+        console.error("Logout alert mail error:", mailErr.message);
+      }
     }
   } catch (error) {
     console.error("Employee logout error:", error);

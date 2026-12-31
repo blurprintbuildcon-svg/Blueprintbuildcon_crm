@@ -5,6 +5,7 @@ import axios from "axios";
 import { CRM_MODULES } from "@/app/lib/permissions";
 import { formatDuration } from "@/app/lib/parseUserAgent";
 import Loader from "@/app/components/Loader";
+import LocationTracker from "@/app/components/LocationTracker";
 
 export default function EmployeeDashboardPage() {
   const [user, setUser] = useState(null);
@@ -90,6 +91,9 @@ export default function EmployeeDashboardPage() {
           </p>
         </div>
       </div>
+
+      {/* Browser-based Location Sharing */}
+      <LocationTracker sessionId={user.sessionId} />
 
       {/* Accessible CRM Modules */}
       <div className="bg-[#111827] border border-gray-800 rounded-xl p-5 space-y-3">
