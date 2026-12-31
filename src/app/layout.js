@@ -1,8 +1,8 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Sidebar from "./components/Sidebar";
-import { cookies } from "next/headers";
-import LoginPage from "./login/page";
+import AuthGate from "./components/AuthGate";
+import { getActiveSession } from "./lib/auth";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,16 +25,21 @@ export const metadata = {
 };
 
 export default async function RootLayout({ children }) {
-  const cookieStore = await cookies(); 
-  const isLoggedIn = (cookieStore.get("admin-auth")?.value) === "true";
+  const session = await getActiveSession();
+  const isLoggedIn = Boolean(session);
+
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         suppressHydrationWarning
       >
-        {isLoggedIn && <Sidebar />}
-        {isLoggedIn ? <main className="ml-36 overflow-x-auto">{children}</main> : <LoginPage />}
+        {isLoggedIn && <Sidebar user={session} />}
+        {isLoggedIn ? (
+          <main className="ml-36 overflow-x-auto">{children}</main>
+        ) : (
+          <AuthGate>{children}</AuthGate>
+        )}
       </body>
     </html>
   );
