@@ -54,6 +54,9 @@ const Sidebar = ({ user }) => {
   const handleLogout = async () => {
     try {
       if (isEmployee) {
+        if (typeof window !== "undefined" && window.__stopEmployeeLocationWatch) {
+          await window.__stopEmployeeLocationWatch();
+        }
         await axios.post("/api/auth/employee/logout");
         window.location.href = "/employee-login";
       } else {

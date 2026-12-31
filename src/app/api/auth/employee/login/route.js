@@ -60,19 +60,23 @@ export async function POST(request) {
         sessionStatus: "Failed",
         failureReason: "Account not found",
       });
-      sendLoginActivityAlertEmail({
-        employeeName: "Unknown",
-        employeeId: loginInput.toUpperCase().slice(0, 32),
-        email: loginInput.includes("@") ? loginInput.toLowerCase() : "",
-        loginDate: dateStr,
-        loginTime: timeStr,
-        ipAddress,
-        browser,
-        operatingSystem,
-        device,
-        loginStatus: "Failed",
-        failureReason: "Account not found",
-      }).catch((e) => console.error("Alert mail error:", e.message));
+      try {
+        await sendLoginActivityAlertEmail({
+          employeeName: "Unknown",
+          employeeId: loginInput.toUpperCase().slice(0, 32),
+          email: loginInput.includes("@") ? loginInput.toLowerCase() : "",
+          loginDate: dateStr,
+          loginTime: timeStr,
+          ipAddress,
+          browser,
+          operatingSystem,
+          device,
+          loginStatus: "Failed",
+          failureReason: "Account not found",
+        });
+      } catch (e) {
+        console.error("Alert mail error:", e.message);
+      }
       return NextResponse.json(
         { success: false, error: "Invalid credentials." },
         { status: 401 }
@@ -123,19 +127,23 @@ export async function POST(request) {
         sessionStatus: "Failed",
         failureReason: "Invalid password",
       });
-      sendLoginActivityAlertEmail({
-        employeeName: emp.name,
-        employeeId: emp.employeeId,
-        email: emp.email,
-        loginDate: dateStr,
-        loginTime: timeStr,
-        ipAddress,
-        browser,
-        operatingSystem,
-        device,
-        loginStatus: "Failed",
-        failureReason: "Invalid password",
-      }).catch((e) => console.error("Alert mail error:", e.message));
+      try {
+        await sendLoginActivityAlertEmail({
+          employeeName: emp.name,
+          employeeId: emp.employeeId,
+          email: emp.email,
+          loginDate: dateStr,
+          loginTime: timeStr,
+          ipAddress,
+          browser,
+          operatingSystem,
+          device,
+          loginStatus: "Failed",
+          failureReason: "Invalid password",
+        });
+      } catch (e) {
+        console.error("Alert mail error:", e.message);
+      }
       return NextResponse.json(
         { success: false, error: "Invalid credentials." },
         { status: 401 }
@@ -171,19 +179,23 @@ export async function POST(request) {
       EmployeeModel.findByIdAndUpdate(emp._id, { lastLoginAt: now }),
     ]);
 
-    // Notify Admin email asynchronously so login stays fast
-    sendLoginActivityAlertEmail({
-      employeeName: emp.name,
-      employeeId: emp.employeeId,
-      email: emp.email,
-      loginDate: dateStr,
-      loginTime: timeStr,
-      ipAddress,
-      browser,
-      operatingSystem,
-      device,
-      loginStatus: "Success",
-    }).catch((e) => console.error("Alert mail error:", e.message));
+    // Await safely so Vercel serverless always finishes sending the email
+    try {
+      await sendLoginActivityAlertEmail({
+        employeeName: emp.name,
+        employeeId: emp.employeeId,
+        email: emp.email,
+        loginDate: dateStr,
+        loginTime: timeStr,
+        ipAddress,
+        browser,
+        operatingSystem,
+        device,
+        loginStatus: "Success",
+      });
+    } catch (e) {
+      console.error("Alert mail error:", e.message);
+    }
 
     const token = await signAuthToken({
       role: "employee",
