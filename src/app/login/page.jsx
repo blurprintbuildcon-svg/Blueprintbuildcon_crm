@@ -89,6 +89,15 @@ export default function LoginPage() {
         >
           {!isSubmitting ? "Login" : "Submitting..."}
         </button>
+        <div className="pt-2 border-t border-gray-200 flex items-center justify-between text-sm text-gray-600">
+          <span>Are you an employee?</span>
+          <a
+            href="/employee-login"
+            className="text-blue-600 font-semibold hover:underline"
+          >
+            Employee Login →
+          </a>
+        </div>
       </form>
     </section>
   );

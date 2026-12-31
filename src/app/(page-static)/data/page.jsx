@@ -80,20 +80,42 @@ const DataPage = () => {
     }
   };
 
+  const navigateRoute = (nextTab, nextStatus) => {
+    setActiveTab(nextTab);
+    setStatusFilter(nextStatus);
+    const params = new URLSearchParams();
+    params.set("tab", nextTab);
+    params.set("status", nextStatus);
+    const nextUrl = `/data?${params.toString()}`;
+    if (window.location.pathname + window.location.search !== nextUrl) {
+      window.history.pushState({}, "", nextUrl);
+    }
+  };
+
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const tabParam = params.get("tab");
-    const statusParam = params.get("status");
-    if (tabParam === "bulk" || tabParam === "leads") {
-      setActiveTab(tabParam);
-    }
-    if (
-      statusParam &&
-      ["all", "hot", "warm", "cold", "closed"].includes(statusParam.toLowerCase())
-    ) {
-      setStatusFilter(statusParam.toLowerCase());
-    }
+    const syncFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get("tab");
+      const statusParam = params.get("status");
+      if (tabParam === "bulk" || tabParam === "leads") {
+        setActiveTab(tabParam);
+      } else {
+        setActiveTab("leads");
+      }
+      if (
+        statusParam &&
+        ["all", "hot", "warm", "cold", "closed"].includes(statusParam.toLowerCase())
+      ) {
+        setStatusFilter(statusParam.toLowerCase());
+      } else {
+        setStatusFilter("all");
+      }
+    };
+
+    syncFromUrl();
     getAllData();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
   }, []);
 
   useEffect(() => {
@@ -218,9 +240,12 @@ const DataPage = () => {
           </h4>
 
           <div className="flex items-center bg-[#1f2937] rounded-lg p-1 border border-gray-700">
-            <button
-              type="button"
-              onClick={() => setActiveTab("leads")}
+            <Link
+              href={`/data?tab=leads&status=${statusFilter}`}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateRoute("leads", statusFilter);
+              }}
               className={`cursor-pointer px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition whitespace-nowrap ${
                 activeTab === "leads"
                   ? "bg-blue-600 text-white"
@@ -228,10 +253,13 @@ const DataPage = () => {
               }`}
             >
               Individual ({leads.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("bulk")}
+            </Link>
+            <Link
+              href={`/data?tab=bulk&status=${statusFilter}`}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateRoute("bulk", statusFilter);
+              }}
               className={`cursor-pointer px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition whitespace-nowrap ${
                 activeTab === "bulk"
                   ? "bg-emerald-600 text-white"
@@ -239,7 +267,7 @@ const DataPage = () => {
               }`}
             >
               Bulk Data ({bulkLeads.length})
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -283,10 +311,13 @@ const DataPage = () => {
         {STATUS_FILTERS.map((s) => {
           const isActive = statusFilter === s.key;
           return (
-            <button
+            <Link
               key={s.key}
-              type="button"
-              onClick={() => setStatusFilter(s.key)}
+              href={`/data?tab=${activeTab}&status=${s.key}`}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateRoute(activeTab, s.key);
+              }}
               className={`cursor-pointer flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium transition border ${
                 isActive
                   ? `${s.activeClass} border-transparent shadow-sm`
@@ -301,7 +332,7 @@ const DataPage = () => {
               >
                 {statusCounts[s.key] ?? 0}
               </span>
-            </button>
+            </Link>
           );
         })}
       </div>
